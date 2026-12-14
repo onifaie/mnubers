@@ -1,0 +1,9 @@
+# Local development: only the databases. Run the API and admin with npm.
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: mnubers, POSTGRES_USER: mnubers, POSTGRES_PASSWORD: mnubers }
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]

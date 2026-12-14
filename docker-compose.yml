@@ -1,0 +1,50 @@
+# Production stack: Caddy (HTTPS) → Nginx (admin SPA + /api proxy) → API → PostgreSQL / Redis.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mnubers
+      POSTGRES_USER: mnubers
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mnubers"]
+      interval: 5s
+      retries: 10
+
+  # Used from phase 5 on (BullMQ queues: notifications, expiry, provisioning).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    environment:
+      DATABASE_URL: postgres://mnubers:${POSTGRES_PASSWORD}@db:5432/mnubers
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+      ENCRYPTION_KEY_ID: ${ENCRYPTION_KEY_ID:-k1}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN}
+    volumes: [uploads:/data/uploads]
+
+  admin:
+    build: { context: ., dockerfile: apps/admin/Dockerfile }
+    restart: unless-stopped
+    depends_on: [api]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?set DOMAIN}" }
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [admin]
+
+volumes: { pgdata: {}, redisdata: {}, uploads: {}, caddydata: {} }

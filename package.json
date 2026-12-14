@@ -1,0 +1,12 @@
+{
+  "name": "mnubers",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:api": "npm -w apps/api run start:dev",
+    "dev:admin": "npm -w apps/admin run dev",
+    "migrate": "npm -w apps/api run migrate",
+    "test": "npm -w apps/api test",
+    "build": "npm -w apps/api run build && npm -w apps/admin run build"
+  }
+}
