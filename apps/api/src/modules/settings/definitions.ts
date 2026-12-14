@@ -12,6 +12,7 @@ export type SecretKey = (typeof SECRET_DEFS)[number]['key'];
 
 /** Plain (non-secret) settings editable from the dashboard. */
 export const SETTING_DEFS = {
+  'app.public_url': { label: 'الرابط العام للنظام (لاستقبال Webhooks)', schema: z.string().trim().url('رابط غير صالح').refine((v) => v.startsWith('https://'), 'يجب أن يبدأ بـ https://').transform((v) => v.replace(/\/+$/, '')) },
   'telegram.bot_username': { label: 'اسم مستخدم البوت', schema: z.string().trim().regex(/^@?[A-Za-z0-9_]{5,32}$/, 'اسم مستخدم غير صالح').transform((v) => v.replace(/^@/, '')) },
   'salla.store_url': { label: 'رابط متجر سلة', schema: z.string().trim().url('رابط غير صالح') },
   'salla.telegram_id_option_names': { label: 'أسماء حقل معرّف Telegram في منتجات سلة', schema: z.array(z.string().trim().min(1).max(80)).min(1).max(10) },

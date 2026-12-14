@@ -9,6 +9,7 @@ const ACTIONS: Record<string, string> = {
   'settings.secret.set': 'حفظ مفتاح تكامل', 'settings.secret.generate': 'توليد مفتاح', 'settings.secret.clear': 'حذف مفتاح', 'settings.update': 'تعديل إعداد',
   'user.block': 'حظر عميل', 'user.unblock': 'إلغاء حظر عميل', 'account.ensure': 'إنشاء أو تمديد حساب', 'account.disable': 'تعطيل حساب', 'account.enable': 'تفعيل حساب',
   'account.reset_password': 'كلمة مرور مؤقتة جديدة', 'account.reveal_password': 'عرض كلمة مرور مؤقتة', 'task.complete': 'إكمال مهمة يدوية',
+  'telegram.bot.connect': 'ربط البوت',
   'telegram.service.create': 'إضافة خدمة Telegram', 'telegram.service.update': 'تعديل خدمة Telegram', 'telegram.group.create': 'إضافة قروب', 'telegram.group.update': 'تعديل قروب', 'telegram.group.archive': 'إزالة قروب',
 };
 

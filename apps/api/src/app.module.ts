@@ -13,6 +13,10 @@ import { PlatformsController } from './modules/catalog/platforms.controller';
 import { ProductsController } from './modules/catalog/products.controller';
 import { TelegramController } from './modules/catalog/telegram.controller';
 import { HealthController } from './modules/health.controller';
+import { AccessService } from './modules/bot/access.service';
+import { BotApi } from './modules/bot/bot-api.provider';
+import { BotController } from './modules/bot/bot.controller';
+import { BotService } from './modules/bot/bot.service';
 import { AccountsController } from './modules/accounts/accounts.controller';
 import { AccountsService } from './modules/accounts/accounts.service';
 import { AdapterRegistry } from './modules/accounts/adapters/registry';
@@ -22,7 +26,7 @@ import { UsersController } from './modules/users/users.controller';
 import { UsersService } from './modules/users/users.service';
 
 @Module({
-  controllers: [HealthController, AuthController, PlatformsController, PlansController, ProductsController, TelegramController, AuditController, SettingsController, UsersController, AccountsController],
+  controllers: [HealthController, AuthController, PlatformsController, PlansController, ProductsController, TelegramController, AuditController, SettingsController, UsersController, AccountsController, BotController],
   providers: [
     { provide: CONFIG, useFactory: config },
     { provide: DB, useFactory: (c: Config) => createDb(c.DATABASE_URL), inject: [CONFIG] },
@@ -31,6 +35,9 @@ import { UsersService } from './modules/users/users.service';
     UsersService,
     AdapterRegistry,
     AccountsService,
+    BotApi,
+    AccessService,
+    BotService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],

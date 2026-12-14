@@ -18,7 +18,10 @@ export function Settings() {
         {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
           <Card key={g}>
             <h2 className="mb-4 text-lg font-extrabold text-navy-900">{GROUPS[g]}</h2>
-            <div className="space-y-4">{secrets.data?.filter((s) => s.group === g).map((s) => <SecretRow key={s.key} s={s} />)}</div>
+            <div className="space-y-4">
+              {g === 'telegram' && <BotStatus />}
+              {secrets.data?.filter((s) => s.group === g).map((s) => <SecretRow key={s.key} s={s} />)}
+            </div>
           </Card>
         ))}
       </div>
@@ -89,6 +92,49 @@ function SettingField({ s }: { s: SettingRow }) {
         </Field>
       </div>
       {can('settings.write') && <Button variant="secondary" onClick={() => m.mutate()} loading={m.isPending} disabled={v === initial}>حفظ</Button>}
+    </div>
+  );
+}
+
+interface BotState {
+  configured: boolean; reason?: 'token_missing' | 'token_invalid' | 'unreachable'; error?: string;
+  bot?: { username: string; name: string };
+  webhook?: { url: string | null; expected_url: string | null; connected: boolean; pending: number; last_error: string | null };
+  public_url?: string | null;
+}
+
+/** Live state of the bot from Telegram, and the button that registers our webhook. */
+function BotStatus() {
+  const can = useCan();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const q = useQuery({ queryKey: ['bot'], queryFn: () => api.get<BotState>('/telegram/bot') });
+  const m = useMutation({
+    mutationFn: () => api.post<BotState>('/telegram/bot/connect'),
+    onSuccess: (r) => { qc.setQueryData(['bot'], r); qc.invalidateQueries({ queryKey: ['secrets'] }); toast('تم ربط البوت'); },
+    onError: (e) => toast((e as Error).message, 'error'),
+  });
+  if (q.isLoading) return <Loading />;
+  const s = q.data;
+  return (
+    <div className="rounded-xl bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-bold">حالة البوت</p>
+        {!s?.configured ? <Badge tone="orange">{s?.reason === 'token_invalid' ? 'Token غير صحيح' : s?.reason === 'unreachable' ? 'تعذّر الاتصال' : 'بانتظار Token'}</Badge>
+          : s.webhook?.connected ? <Badge tone="green">يعمل</Badge> : <Badge tone="orange">غير مربوط</Badge>}
+      </div>
+      {s?.configured && (
+        <ul className="mt-2 space-y-1 text-sm">
+          <li>البوت: <a className="text-brand" dir="ltr" href={`https://t.me/${s.bot!.username}`} target="_blank" rel="noreferrer">@{s.bot!.username}</a></li>
+          <li>الرابط العام: {s.public_url ? <span dir="ltr">{s.public_url}</span> : <span className="text-orange-700">غير محدد (في الإعدادات العامة بالأسفل)</span>}</li>
+          {s.webhook?.last_error && <li className="text-red-700">آخر خطأ من Telegram: {s.webhook.last_error}</li>}
+        </ul>
+      )}
+      {s?.reason === 'token_invalid' && <p className="mt-2 text-sm text-red-700">رفض Telegram الـ Token. تأكد من نسخه كاملاً من BotFather.</p>}
+      {s?.reason === 'unreachable' && <p className="mt-2 text-sm text-red-700">تعذّر الوصول إلى Telegram من الخادم. تحقق من اتصال الخادم بالإنترنت.</p>}
+      {s?.configured && !s.webhook?.connected && can('settings.secrets') && (
+        <Button className="mt-3" loading={m.isPending} onClick={() => m.mutate()}>ربط البوت الآن</Button>
+      )}
     </div>
   );
 }
