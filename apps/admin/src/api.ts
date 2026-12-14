@@ -31,6 +31,7 @@ export const api = {
   post: <T>(u: string, b?: unknown) => call<T>('POST', u, b ?? {}),
   patch: <T>(u: string, b: unknown) => call<T>('PATCH', u, b),
   put: <T>(u: string, b: unknown) => call<T>('PUT', u, b),
+  del: <T>(u: string) => call<T>('DELETE', u),
 };
 
 // ---- types mirrored from the API ----
@@ -80,4 +81,32 @@ export function duration(v: number, u: DurationUnit) {
 }
 export function money(v: string | number, c = 'SAR') {
   return `${Number(v).toLocaleString('ar-SA-u-nu-latn', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${c === 'SAR' ? 'ر.س' : c}`;
+}
+
+export interface SecretStatus { key: string; group: 'telegram' | 'salla'; label: string; hint: string; can_generate: boolean; is_set: boolean; last4: string | null; updated_at: string | null }
+export interface SettingRow { key: string; label: string; value: unknown; updated_at: string | null }
+export type SubStatus = 'pending' | 'active' | 'suspended' | 'expired' | 'cancelled' | 'refunded';
+export type AccountStatus = 'provisioning' | 'active' | 'disabled' | 'failed' | 'manual_pending';
+export interface UserRow { id: string; telegram_user_id: string; telegram_username: string | null; first_name: string | null; last_name: string | null; email: string | null; phone_e164: string | null; status: 'active' | 'blocked'; registered_at: string; last_seen_at: string | null; active_subscriptions: number }
+export interface UserProfile {
+  user: UserRow & { blocked_reason: string | null; phone_verified_at: string | null; language_code: string | null };
+  subscriptions: { id: string; service_id: string; service_name: string; service_type: string; plan_name_snapshot: string; status: SubStatus; starts_at: string | null; ends_at: string | null; remaining_days: number | null }[];
+  accounts: { id: string; service_id: string; service_name: string; username: string; status: AccountStatus; access_until: string | null; last_error: string | null }[];
+  orders: { id: string; salla_order_id: string; reference_id: string | null; grand_total: string | null; currency: string | null; processing: string; created_at: string }[];
+  memberships: { id: string; title: string | null; chat_type: string; status: string; joined_at: string | null }[];
+}
+export interface AccountRow { id: string; username: string; status: AccountStatus; access_until: string | null; external_account_id: string | null; last_error: string | null; created_at: string; user_id: string; telegram_user_id: string; telegram_username: string | null; first_name: string | null; last_name: string | null; subscription_status: SubStatus | null; starts_at: string | null; ends_at: string | null }
+export interface TaskRow { id: string; kind: string; status: string; payload: { username?: string; access_until?: string | null; reason?: string }; created_at: string; completed_at: string | null; note: string | null; account_id: string | null; service_id: string | null; service_name: string | null; username: string | null; telegram_user_id: string | null; telegram_username: string | null; first_name: string | null }
+
+export const SUB_STATUS: Record<SubStatus, [string, 'green' | 'orange' | 'red' | 'gray' | 'blue']> = {
+  pending: ['بانتظار التفعيل', 'blue'], active: ['نشط', 'green'], suspended: ['موقوف', 'gray'], expired: ['منتهٍ', 'red'], cancelled: ['ملغى', 'red'], refunded: ['مسترجع', 'orange'],
+};
+export const ACC_STATUS: Record<AccountStatus, [string, 'green' | 'orange' | 'red' | 'gray' | 'blue']> = {
+  provisioning: ['قيد الإنشاء', 'blue'], active: ['نشط', 'green'], disabled: ['معطّل', 'gray'], failed: ['فشل الإنشاء', 'red'], manual_pending: ['بانتظار إجراء يدوي', 'orange'],
+};
+export function date(v: string | null) {
+  return v ? new Date(v).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+}
+export function fullName(u: { first_name: string | null; last_name?: string | null }) {
+  return [u.first_name, u.last_name].filter(Boolean).join(' ') || 'بدون اسم';
 }

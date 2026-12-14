@@ -125,15 +125,30 @@ export interface BundleProducts {
   sort_order: Generated<number>;
 }
 
+export interface IntegrationSecrets {
+  ciphertext: Buffer;
+  hint: string | null;
+  key: string;
+  key_id: string;
+  updated_at: Generated<Timestamp>;
+  updated_by: string | null;
+}
+
 export interface IntegrationTasks {
+  account_id: string | null;
   attempts: Generated<number>;
+  completed_at: Timestamp | null;
+  completed_by: string | null;
   created_at: Generated<Timestamp>;
   id: Generated<string>;
   idempotency_key: string;
   kind: string;
   last_error: string | null;
+  manual: Generated<boolean>;
   next_run_at: Generated<Timestamp>;
+  note: string | null;
   payload: Json;
+  service_id: string | null;
   status: Generated<TaskStatus>;
   subscription_id: string | null;
   updated_at: Generated<Timestamp>;
@@ -423,6 +438,8 @@ export interface TelegramMemberships {
 }
 
 export interface Users {
+  blocked_reason: string | null;
+  bot_blocked_at: Timestamp | null;
   email: string | null;
   first_name: string | null;
   id: Generated<string>;
@@ -460,6 +477,7 @@ export interface DB {
   audit_logs: AuditLogs;
   bundle_items: BundleItems;
   bundle_products: BundleProducts;
+  integration_secrets: IntegrationSecrets;
   integration_tasks: IntegrationTasks;
   invitation_links: InvitationLinks;
   notification_logs: NotificationLogs;

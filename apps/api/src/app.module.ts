@@ -13,13 +13,24 @@ import { PlatformsController } from './modules/catalog/platforms.controller';
 import { ProductsController } from './modules/catalog/products.controller';
 import { TelegramController } from './modules/catalog/telegram.controller';
 import { HealthController } from './modules/health.controller';
+import { AccountsController } from './modules/accounts/accounts.controller';
+import { AccountsService } from './modules/accounts/accounts.service';
+import { AdapterRegistry } from './modules/accounts/adapters/registry';
+import { SecretsService } from './modules/settings/secrets.service';
+import { SettingsController } from './modules/settings/settings.controller';
+import { UsersController } from './modules/users/users.controller';
+import { UsersService } from './modules/users/users.service';
 
 @Module({
-  controllers: [HealthController, AuthController, PlatformsController, PlansController, ProductsController, TelegramController, AuditController],
+  controllers: [HealthController, AuthController, PlatformsController, PlansController, ProductsController, TelegramController, AuditController, SettingsController, UsersController, AccountsController],
   providers: [
     { provide: CONFIG, useFactory: config },
     { provide: DB, useFactory: (c: Config) => createDb(c.DATABASE_URL), inject: [CONFIG] },
     AuditService,
+    SecretsService,
+    UsersService,
+    AdapterRegistry,
+    AccountsService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],

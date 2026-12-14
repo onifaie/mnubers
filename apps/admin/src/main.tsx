@@ -6,7 +6,10 @@ import './index.css';
 import { AuthGate } from './auth';
 import { ToastProvider } from './components/ui';
 import { Layout } from './layout';
+import { AccountDetail, Accounts, Tasks } from './pages/Accounts';
 import { Audit } from './pages/Audit';
+import { Settings } from './pages/Settings';
+import { UserDetail, Users } from './pages/Users';
 import { Bundles } from './pages/Bundles';
 import { Dashboard } from './pages/Dashboard';
 import { Plans } from './pages/Plans';
@@ -31,6 +34,12 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="/products" element={<Products />} />
                 <Route path="/bundles" element={<Bundles />} />
                 <Route path="/audit" element={<Audit />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/users" element={<Users />} />
+                <Route path="/users/:id" element={<UserDetail />} />
+                <Route path="/platforms/:serviceId/accounts" element={<Accounts />} />
+                <Route path="/accounts/:id" element={<AccountDetail />} />
+                <Route path="/tasks" element={<Tasks />} />
                 <Route path="*" element={<p>الصفحة غير موجودة</p>} />
               </Routes>
             </Layout>

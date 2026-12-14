@@ -38,9 +38,12 @@ export function Layout({ children }: { children: ReactNode }) {
         <p className="text-xs text-blue-200">{admin.name}</p>
       </div>
       <Item to="/" end>لوحة المعلومات</Item>
+      <Item to="/users">المستخدمون</Item>
       <Group title="المنصات التحليلية">
         <Item to="/platforms">إدارة المنصات التحليلية</Item>
         {platforms.data?.map((p) => <Item key={p.id} to={`/services/${p.id}/plans`}>باقات {p.display_name}</Item>)}
+        {platforms.data?.map((p) => <Item key={`a${p.id}`} to={`/platforms/${p.id}/accounts`}>حسابات {p.display_name}</Item>)}
+        <Item to="/tasks">المهام اليدوية</Item>
       </Group>
       <Group title="Telegram">
         <Item to="/telegram">قروبات وباقات Telegram</Item>
@@ -50,6 +53,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Item to="/bundles">الباقات الشاملة</Item>
       </Group>
       <Group title="النظام">
+        <Item to="/settings">الإعدادات والتكامل</Item>
         <Item to="/audit">سجل العمليات</Item>
       </Group>
       <button onClick={logout} className="mt-auto min-h-11 rounded-lg px-3 text-start text-sm font-semibold text-blue-100 hover:bg-navy-800">تسجيل الخروج</button>
