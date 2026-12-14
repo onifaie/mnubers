@@ -1,4 +1,7 @@
-# Production stack: Caddy (HTTPS) → Nginx (admin SPA + /api proxy) → API → PostgreSQL / Redis.
+# Production stack: HTTPS front (Caddy or Cloudflare Tunnel) → Nginx (admin SPA + /api proxy) → API → PostgreSQL / Redis.
+# Pick the HTTPS front with COMPOSE_PROFILES in .env:
+#   caddy  → a server with a public IP and ports 80/443 open (VPS)
+#   tunnel → a machine behind a home router (e.g. Mac mini) via Cloudflare Tunnel, no open ports
 services:
   db:
     image: postgres:16-alpine
@@ -13,7 +16,7 @@ services:
       interval: 5s
       retries: 10
 
-  # Used from phase 5 on (BullMQ queues: notifications, expiry, provisioning).
+  # Used by the queues (notifications, expiry, provisioning) in later phases.
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -29,15 +32,23 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
       ENCRYPTION_KEY_ID: ${ENCRYPTION_KEY_ID:-k1}
-      ADMIN_ORIGIN: ${ADMIN_ORIGIN}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?set ADMIN_ORIGIN}
+      TRUST_PROXY_HOPS: 2
     volumes: [uploads:/data/uploads]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      retries: 10
 
   admin:
     build: { context: ., dockerfile: apps/admin/Dockerfile }
     restart: unless-stopped
     depends_on: [api]
+    # Reachable only from this machine, for checks: http://localhost:8080/api/health
+    ports: ["127.0.0.1:8080:80"]
 
   caddy:
+    profiles: [caddy]
     image: caddy:2-alpine
     restart: unless-stopped
     ports: ["80:80", "443:443"]
@@ -45,6 +56,15 @@ services:
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
+    depends_on: [admin]
+
+  # Cloudflare Tunnel: in the Cloudflare dashboard, point the public hostname to http://admin:80
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}" }
     depends_on: [admin]
 
 volumes: { pgdata: {}, redisdata: {}, uploads: {}, caddydata: {} }

@@ -10,6 +10,8 @@ const schema = z.object({
   ENCRYPTION_KEY_ID: z.string().default('k1'),
   ADMIN_ORIGIN: z.string().default('http://localhost:5173'),
   UPLOAD_DIR: z.string().default('./uploads'),
+  // Reverse proxies in front of the API (Nginx + Caddy or Cloudflare Tunnel = 2). Sets req.ip for rate limits.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
 });
 
 export type Config = z.infer<typeof schema>;

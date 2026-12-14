@@ -12,6 +12,7 @@
 | `apps/admin` | لوحة المدير: React + TypeScript + Tailwind، عربية RTL بخط Cairo |
 | `db/migrations` | ترحيلات قاعدة البيانات بترتيب الاسم، كل ملف يُطبَّق مرة واحدة |
 | `deploy` | إعداد Nginx وCaddy (HTTPS تلقائي) |
+| `scripts` | سكربتات التثبيت والنسخ الاحتياطي والتحديث |
 | `docs` | تقارير المراحل ومواصفات API المطلوبة من المنصات |
 
 قاعدة ثابتة: أسماء المنصات والباقات والأسعار والمدد كلها في قاعدة البيانات. المنصة تُعرَّف بمعرّف ثابت (`platform_1`، `platform_2`) والاسم الظاهر يتغير من اللوحة.
@@ -41,14 +42,10 @@ TEST_DATABASE_URL=postgres://.../mnubers_test npm test
 
 ## النشر
 
-على خادم VPS فيه Docker:
+- **على Mac mini أو جهاز في المنزل:** اتبع [docs/install-mac.md](docs/install-mac.md) (Cloudflare Tunnel، بدون فتح منافذ).
+- **على سيرفر VPS:** نفس الخطوات، مع اختيار Caddy في `./scripts/setup.sh` وتوجيه الدومين إلى عنوان السيرفر.
 
-```bash
-cp .env.example .env    # املأ القيم، واحتفظ بنسخة من ENCRYPTION_KEY في مكان آمن
-docker compose up -d --build
-docker compose exec api sh -c 'ADMIN_EMAIL=... ADMIN_NAME=... ADMIN_PASSWORD=... node apps/api/dist/scripts/create-admin.js'
-```
-
+السكربتات في `scripts/`: `setup.sh` (أول تشغيل)، `create-owner.sh`، `backup.sh`، `restore.sh`، `update.sh`، `install-mac-backup.sh`.
 الترحيلات تُطبَّق تلقائياً عند كل تشغيل للخادم.
 
 ## الأدوار
